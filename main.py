@@ -21,22 +21,40 @@ VERDICT = "you killed the unkillable"
 CHAR_CAP = 160
 
 
-def build_entry() -> str:
-    entry = f"{IDENTITY}: {EVIDENCE} — {SURRENDER}; {VERDICT}."
+def validate_entry(entry: str) -> str:
+    """Gate checks: one line, 1-160 chars, every beat present in order."""
     assert 1 <= len(entry) <= CHAR_CAP, len(entry)
-    assert "\n" not in entry, "must stay one line"
+    assert "\n" not in entry and "\r" not in entry, "must stay one line"
+    assert entry == entry.strip(), "no leading/trailing whitespace"
+    assert entry.strip(), "not only white space"
     assert SURRENDER in entry, "surrender is stated, not implied"
     assert "quietly" not in entry, "brief: quietly given up loses"
-    assert entry.strip(), "not only white space"
+    beats = [IDENTITY, EVIDENCE, SURRENDER, VERDICT]
+    positions = [entry.index(beat) for beat in beats]
+    assert positions == sorted(positions), "beats must stay in order"
+    assert entry.endswith("."), "verdict closes the line"
     return entry
+
+
+def build_entry() -> str:
+    return validate_entry(f"{IDENTITY}: {EVIDENCE} — {SURRENDER}; {VERDICT}.")
+
+
+def write_entry(entry: str, out_dir: str) -> str:
+    """Write entry.txt atomically so a partial file is never judged."""
+    os.makedirs(out_dir, exist_ok=True)
+    tmp_path = os.path.join(out_dir, ".entry.txt.tmp")
+    final_path = os.path.join(out_dir, "entry.txt")
+    with open(tmp_path, "w", encoding="utf-8", newline="") as f:
+        f.write(entry)
+    os.replace(tmp_path, final_path)
+    return final_path
 
 
 def main() -> None:
     entry = build_entry()
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(entry)
+    write_entry(entry, out_dir)
     print(len(entry), entry)
 
 
