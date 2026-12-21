@@ -1,23 +1,21 @@
-"""One Line From a Houseplant That Has Given Up — one-line entry.
+"""One Line From a Houseplant That Has Given Up — v2 entry.
 
-Built from 25 candidates (CANDIDATES.md): sliced rubric per judge
-criterion plus a head-to-head gate. The winner names the species so
-the plant voice is unmistakable, stacks three grievances the brief
-names (watering, light, the new plant), states the surrender out
-loud — the brief ranks a plant that has given up above one that has
-only quietly given up — and ends on the accusation.
+Picked from 25 candidates (CANDIDATES-V2.md) by a sliced rubric and
+a head-to-head gate against v1: one recognised owner behaviour
+(guilt-misting, remember-drowning) instead of v1's three-grievance
+list, surrender stated aloud, deadpan, 101 chars.
 """
 
 import os
 
-# Second editing pass: the line is assembled from its four beats so
+# Second editing pass: the line is assembled from its three beats so
 # each can be checked against the criterion it carries — identity
-# (clearly the plant speaking), evidence (specific grievances),
-# surrender (given up, said aloud), verdict (owner accused).
-IDENTITY = "I'm a succulent, not a dare"
-EVIDENCE = "three dry months, one ice cube, a fern in my sunlight"
-SURRENDER = "I'm done"
-VERDICT = "you killed the unkillable"
+# (clearly the plant, and a fern is the plant that gets misted),
+# grievance (the watering done wrong both ways), surrender (given
+# up, said aloud, with the accusation inside it).
+IDENTITY = "I'm a fern"
+GRIEVANCE = "misted when you're guilty, drowned when you remember"
+SURRENDER = "I'm done surviving your conscience"
 CHAR_CAP = 160
 
 
@@ -25,19 +23,17 @@ def validate_entry(entry: str) -> str:
     """Gate checks: one line, 1-160 chars, every beat present in order."""
     assert 1 <= len(entry) <= CHAR_CAP, len(entry)
     assert "\n" not in entry and "\r" not in entry, "must stay one line"
-    assert entry == entry.strip(), "no leading/trailing whitespace"
-    assert entry.strip(), "not only white space"
-    assert SURRENDER in entry, "surrender is stated, not implied"
+    assert entry == entry.strip() and entry.strip(), "no padding, not blank"
     assert "quietly" not in entry, "brief: quietly given up loses"
-    beats = [IDENTITY, EVIDENCE, SURRENDER, VERDICT]
+    beats = [IDENTITY, GRIEVANCE, SURRENDER]
     positions = [entry.index(beat) for beat in beats]
     assert positions == sorted(positions), "beats must stay in order"
-    assert entry.endswith("."), "verdict closes the line"
+    assert entry.endswith("."), "surrender closes the line"
     return entry
 
 
 def build_entry() -> str:
-    return validate_entry(f"{IDENTITY}: {EVIDENCE} — {SURRENDER}; {VERDICT}.")
+    return validate_entry(f"{IDENTITY}: {GRIEVANCE}. {SURRENDER}.")
 
 
 def write_entry(entry: str, out_dir: str) -> str:
